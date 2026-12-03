@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Cookly Use Cases</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#fff;font-family:'Plus Jakarta Sans',sans-serif}
+.nav{position:fixed;top:10px;right:10px;display:flex;gap:6px}
+.nav a{padding:6px 10px;border-radius:8px;background:#2A140A;color:#fff;font-size:13px;text-decoration:none}
+html.shot .nav{display:none}
+svg{display:block}
+</style></head><body>
+<div class="nav"><a href="?d=global">Global</a><a href="?d=cookbook">Cookbook</a><a href="?d=community">Community</a><a href="?d=kitchen">Smart kitchen</a></div>
+<svg id="c" xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000"></svg>
+<script>
+const INK='#2A140A',FILL={d:'#DEE9F7',c:'#FDE8D2',m:'#E6F0D8',k:'#FBE0D9',x:'#F4ECE1',a:'#EDE7F6'};
+const D={
+ global:{title:'Cookly — global use case diagram',box:[300,40,1300,985],
+  actors:{V:[150,250,'Visitor'],M:[150,640,'Member'],A:[1460,905,'Administrator','r']},
+  sys:{S:[1460,170,'Supabase','Auth · DB · Storage'],G:[1460,620,'Google Maps','Places API'],P:[1460,770,'Expo Push','FCM / APNs']},
+  uc:{u1:[640,105,'Browse & search recipes','d'],u2:[640,175,'View recipe details','d'],u3:[640,245,'Sign up / Sign in','x'],u4:[640,330,'Manage personal cookbook','c'],u5:[640,400,'Publish recipe (private / public)','c'],u6:[640,470,'Rate, comment & favourite','m'],u7:[640,540,'Follow cooks','m'],u8:[640,620,'Manage smart fridge','k'],u9:[640,690,'Plan meals & shopping list','k'],u10:[640,760,'Find nearest store','k'],u11:[640,830,'Cook in step-by-step mode','k'],u12:[640,900,'Receive notifications','m'],u13:[1100,905,'Moderate content','a']},
+  links:[['V','u1'],['V','u2'],['V','u3'],['M','u4'],['M','u5'],['M','u6'],['M','u7'],['M','u8'],['M','u9'],['M','u10'],['M','u11'],['M','u12'],['M','V','gen'],['A','u13'],['S','u3'],['S','u4'],['G','u10'],['P','u12']],
+  legend:true,rx:200},
+ cookbook:{title:'Detailed diagram 1 — Discovery & personal cookbook',box:[290,40,1310,960],
+  actors:{V:[140,190,'Visitor'],M:[140,640,'Member']},
+  sys:{S:[1470,760,'Supabase','DB · Storage']},
+  uc:{p1:[520,130,'Search recipes','d'],p2:[520,230,'View recipe details','d'],p3:[520,470,'Create recipe','c'],p4:[520,590,'Edit recipe','c'],p5:[520,700,'Delete recipe','c'],p6:[520,800,'Set visibility (private / public)','c'],p7:[520,900,'Access cookbook offline','c'],
+   s1:[1080,130,'Filter & sort results','d'],s2:[1080,230,'Adjust servings','d'],s6:[1080,340,'Categorize recipe','c'],s3:[1080,430,'Validate required fields','c'],s4:[1080,520,'Save family recipe & story','c'],s5:[1080,610,'Upload cover photo','c'],s8:[1080,700,'Confirm deletion','c'],s7:[1080,900,'Sync with server','c']},
+  links:[['V','p1'],['V','p2'],['M','p3'],['M','p4'],['M','p5'],['M','p6'],['M','p7'],['M','V','gen'],['s1','p1','ext'],['s2','p2','ext'],['p3','s6','inc'],['p3','s3','inc'],['s4','p3','ext'],['s5','p3','ext'],['p5','s8','inc'],['p7','s7','inc'],['S','s5'],['S','s7']],rx:180},
+ community:{title:'Detailed diagram 2 — Community & notifications',box:[290,40,1310,960],
+  actors:{M:[140,400,'Member'],A:[140,820,'Administrator']},
+  sys:{S:[1470,210,'Supabase Auth',''],P:[1470,520,'Expo Push','FCM / APNs']},
+  uc:{p1:[520,130,'Rate a recipe','m'],p2:[520,240,'Comment a recipe','m'],p3:[520,350,'Add to favourites','m'],p4:[520,460,'Follow a cook','m'],p5:[520,600,'Receive push notification','m'],p6:[520,710,'Edit / delete own comment','m'],p7:[520,830,'Moderate comments','a'],
+   s3:[1080,120,'Prevent duplicate rating','m'],s1:[1080,210,'Authenticate','x'],s4:[1080,310,'Attach tried-it photo','m'],s2:[1080,440,'Notify recipe author','m'],s5:[1080,830,'Remove reported content','a']},
+  links:[['M','p1'],['M','p2'],['M','p3'],['M','p4'],['M','p5'],['M','p6'],['A','p7'],['A','M','gen'],['p1','s3','inc'],['p1','s1','inc'],['p2','s1','inc'],['p2','s2','inc'],['p4','s2','inc'],['s4','p2','ext'],['s5','p7','ext'],['S','s1'],['P','s2'],['P','p5']],rx:175},
+ kitchen:{title:'Detailed diagram 3 — Smart kitchen',box:[290,40,1310,960],
+  actors:{M:[140,480,'Member']},
+  sys:{O:[1470,140,'Open Food Facts','Barcode API'],G:[1470,600,'Google Maps','Places API'],P:[1470,820,'Expo Push','Notifications']},
+  uc:{p1:[520,130,'Manage fridge content','k'],p2:[520,260,'Get recipes I can cook now','k'],p3:[520,390,'Plan weekly meals','k'],p4:[520,520,'Generate shopping list','k'],p5:[520,650,'Find nearest open store','k'],p6:[520,800,'Cook in step-by-step mode','k'],
+   s1:[1080,130,'Scan product barcode','k'],s2:[1080,260,'Compute match %','k'],s3:[1080,430,'Subtract fridge items','k'],s4:[1080,530,'Schedule shopping reminder','k'],s5:[1080,640,'Query nearby stores','k'],s6:[1080,760,'Run step timer','k'],s7:[1080,870,'Keep screen awake','k']},
+  links:[['M','p1'],['M','p2'],['M','p3'],['M','p4'],['M','p5'],['M','p6'],['s1','p1','ext'],['p2','s2','inc'],['p3','p4','inc'],['p4','s3','inc'],['s4','p4','ext'],['p5','s5','inc'],['s6','p6','ext'],['p6','s7','inc'],['O','s1'],['G','s5'],['P','s4'],['P','s6']],rx:175}
+};
+const q=new URLSearchParams(location.search);if(q.has('shot'))document.documentElement.classList.add('shot');
+const d=D[q.get('d')||'global'];const RX=d.rx,RY=31;
+const svg=document.getElementById('c');let h='';
+h+=`<defs><marker id="open" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" orient="auto"><path d="M1 1 L11 6 L1 11" fill="none" stroke="${INK}" stroke-width="1.6"/></marker><marker id="tri" viewBox="0 0 16 16" refX="15" refY="8" markerWidth="18" markerHeight="18" orient="auto"><path d="M1 1 L15 8 L1 15 Z" fill="#fff" stroke="${INK}" stroke-width="1.6"/></marker></defs>`;
+const [bx,by,bx2,by2]=d.box;
+h+=`<rect x="${bx}" y="${by}" width="${bx2-bx}" height="${by2-by}" rx="22" fill="#FFFCF7" stroke="${INK}" stroke-width="2"/>`;
+h+=`<text x="${bx+22}" y="${by+30}" font-family="Fraunces" font-weight="700" font-size="20" fill="${INK}">${d.title}</text>`;
+const pos={};
+for(const[k,[x,y,l]] of Object.entries(d.uc))pos[k]={x,y,t:'uc'};
+for(const[k,[x,y]] of Object.entries(d.actors))pos[k]={x,y:y,t:'actor'};
+for(const[k,[x,y]] of Object.entries(d.sys))pos[k]={x,y,t:'sys'};
+function clip(p,o,ty){const dx=o.x-p.x,dy=o.y-p.y;
+ if(p.t==='uc'){if(Math.abs(dx)<30)return[p.x,p.y+Math.sign(dy)*RY];return[p.x+Math.sign(dx)*RX,p.y]}
+ if(p.t==='actor'){if(ty==='gen')return dy<0?[p.x,p.y-52]:[p.x,p.y+76];return[p.x+Math.sign(dx)*34,p.y-4]}
+ return[p.x+Math.sign(dx)*95,p.y]}
+let lines='',labels='';
+for(const[a,b,ty] of d.links){const A=pos[a],B=pos[b];const[x1,y1]=clip(A,B,ty),[x2,y2]=clip(B,A,ty);
+ if(ty==='inc'||ty==='ext'){lines+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${INK}" stroke-width="1.6" stroke-dasharray="7 5" marker-end="url(#open)"/>`;
+  const f=Math.abs(x2-x1)<30?.5:.55,mx=x1+(x2-x1)*f,my=y1+(y2-y1)*f,txt=ty==='inc'?'«include»':'«extend»';labels+=`<rect x="${mx-38}" y="${my-11}" width="76" height="20" rx="6" fill="#fff"/><text x="${mx}" y="${my+4}" text-anchor="middle" font-size="12.5" font-weight="700" fill="${ty==='inc'?'#C25A0A':'#2E6BB3'}">${txt}</text>`}
+ else if(ty==='gen')lines+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${INK}" stroke-width="1.8" marker-end="url(#tri)"/>`;
+ else lines+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${INK}" stroke-width="1.6"/>`}
+h+=lines;
+for(const[k,[x,y,l,c]] of Object.entries(d.uc)){h+=`<ellipse cx="${x}" cy="${y}" rx="${RX}" ry="${RY}" fill="${FILL[c]}" stroke="${INK}" stroke-width="2"/><text x="${x}" y="${y+5}" text-anchor="middle" font-size="15.5" font-weight="700" fill="${INK}">${l}</text>`}
+h+=labels;
+for(const[k,[x,y,l]] of Object.entries(d.actors)){h+=`<g stroke="${INK}" stroke-width="2.6" fill="none" stroke-linecap="round"><circle cx="${x}" cy="${y-34}" r="14" fill="#FDE8D2"/><line x1="${x}" y1="${y-20}" x2="${x}" y2="${y+14}"/><line x1="${x-22}" y1="${y-8}" x2="${x+22}" y2="${y-8}"/><line x1="${x}" y1="${y+14}" x2="${x-16}" y2="${y+40}"/><line x1="${x}" y1="${y+14}" x2="${x+16}" y2="${y+40}"/></g><text x="${x}" y="${y+64}" text-anchor="middle" font-size="16" font-weight="800" fill="${INK}">${l}</text>`}
+for(const[k,[x,y,l,s]] of Object.entries(d.sys)){h+=`<rect x="${x-95}" y="${y-40}" width="190" height="80" rx="14" fill="#fff" stroke="${INK}" stroke-width="2"/><text x="${x}" y="${y-14}" text-anchor="middle" font-size="12" font-weight="600" fill="#7A5E4A">«system»</text><text x="${x}" y="${y+6}" text-anchor="middle" font-size="16" font-weight="800" fill="${INK}">${l}</text><text x="${x}" y="${y+25}" text-anchor="middle" font-size="12" font-weight="600" fill="#7A5E4A">${s}</text>`}
+if(d.legend){const L=[['d','Discovery'],['c','Cookbook'],['m','Community'],['k','Smart kitchen'],['x','Account'],['a','Administration']];L.forEach(([c,t],i)=>{const x=960+ (i%2)*170,y=560+Math.floor(i/2)*34;h+=`<rect x="${x}" y="${y-13}" width="22" height="18" rx="9" fill="${FILL[c]}" stroke="${INK}" stroke-width="1.5"/><text x="${x+32}" y="${y+1}" font-size="14" font-weight="700" fill="${INK}">${t}</text>`});
+ h+=`<text x="960" y="530" font-size="12.5" font-weight="600" fill="#7A5E4A">A Member inherits every Visitor use case.</text>`}
+svg.innerHTML=h;
+</script></body></html>

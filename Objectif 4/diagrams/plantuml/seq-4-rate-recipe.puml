@@ -1,0 +1,21 @@
+@startuml
+title SD4 — Rate a recipe (one rating per member)
+autonumber
+
+actor "Member" as M
+boundary "RecipeDetailScreen" as UI
+control "CommunityService" as CS
+database "ratings" as DB
+
+M -> UI : tap 4 stars
+alt not signed in
+UI --> M : redirect to Sign in
+else signed in
+UI -> CS : rate(recipeId, 4)
+CS -> DB : upsert rating on conflict (user_id, recipe_id)
+DB -> DB : trigger: recompute recipes.avg_rating
+DB --> CS : {stars, avgRating, count}
+CS --> UI : RatingResult
+UI --> M : show my stars + new average
+end
+@enduml

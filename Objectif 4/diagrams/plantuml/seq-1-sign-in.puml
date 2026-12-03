@@ -1,0 +1,31 @@
+@startuml
+title SD1 — Sign in
+autonumber
+
+actor "Member" as M
+boundary "AuthScreen" as UI
+control "AuthService" as AS
+participant "Supabase Auth" as SA <<external>>
+database "profiles" as DB
+
+M -> UI : enter email + password, tap "Sign in"
+UI -> UI : validateForm()
+alt form invalid
+UI --> M : show inline field errors
+else form valid
+UI -> AS : signIn(email, password)
+AS -> SA : signInWithPassword(email, password)
+alt wrong credentials
+SA --> AS : 400 invalid_grant
+AS --> UI : AuthError
+UI --> M : "Incorrect email or password"
+else success
+SA --> AS : Session (JWT, refresh token)
+AS -> AS : persist session (local storage)
+AS -> DB : select profile where id = uid
+DB --> AS : Profile
+AS --> UI : User
+UI --> M : navigate to Home
+end
+end
+@enduml

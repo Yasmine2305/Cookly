@@ -1,0 +1,27 @@
+@startuml
+title SD3 — Comment a recipe and notify its author
+autonumber
+
+actor "Member" as M
+boundary "RecipeDetailScreen" as UI
+control "CommunityService" as CS
+database "comments" as DB
+participant "notify-author" as EF <<server>>
+participant "Expo Push" as EP <<external>>
+actor "Author" as AU
+
+M -> UI : write comment, tap "Send"
+UI -> CS : addComment(recipeId, text)
+CS -> DB : insert comment
+DB --> CS : Comment
+CS --> UI : Comment
+UI --> M : comment appears in thread
+DB ->> EF : AFTER INSERT webhook
+EF -> DB : get recipe author + push token
+DB --> EF : author, expoPushToken
+opt author ≠ commenter and token exists
+EF ->> EP : POST /push/send {to, title, body}
+EP ->> AU : push notification "New comment"
+EF -> DB : insert notification (NEW_COMMENT)
+end
+@enduml

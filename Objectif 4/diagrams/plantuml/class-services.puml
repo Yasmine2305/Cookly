@@ -1,0 +1,77 @@
+@startuml
+title Cookly — application layer: services & external clients
+skinparam classAttributeIconSize 0
+hide circle
+
+class AuthService <<service>> {
+  --
+  +signUp(email, pwd, username): User
+  +signIn(email, pwd): Session
+  +signOut(): void
+  +getCurrentUser(): User
+}
+class RecipeService <<service>> {
+  --
+  +search(query, filters): Recipe[]
+  +getById(id): Recipe
+  +create(draft): Recipe
+  +update(id, patch): Recipe
+  +remove(id): void
+  +uploadCover(file): String
+}
+class CommunityService <<service>> {
+  --
+  +rate(recipeId, stars): Rating
+  +addComment(recipeId, text): Comment
+  +deleteComment(id): void
+  +toggleFavorite(recipeId): boolean
+  +follow(userId): void
+}
+class KitchenService <<service>> {
+  --
+  +addFridgeItem(item): FridgeItem
+  +suggestRecipes(): RecipeMatch[]
+  +planMeal(recipeId, day, meal): void
+  +generateShoppingList(planId): ShoppingList
+}
+class NotificationService <<service>> {
+  --
+  +registerPushToken(): String
+  +scheduleStepTimer(step): void
+  +scheduleReminder(date): void
+}
+class SupabaseClient <<external>> {
+  +auth: AuthClient
+  +storage: StorageClient
+  --
+  +from(table): QueryBuilder
+  +rpc(fn, args): Promise
+}
+class OpenFoodFactsAPI <<external>> {
+  --
+  +getProduct(barcode): Product
+}
+class ExpoNotifications <<external>> {
+  --
+  +getExpoPushTokenAsync(): Token
+  +scheduleNotificationAsync(req): String
+}
+class LocationService <<service>> {
+  --
+  +getPosition(): LatLng
+  +nearbyStores(pos, radius): Store[]
+}
+class GooglePlacesAPI <<external>> {
+  --
+  +nearbySearch(location, type, openNow): Place[]
+}
+
+AuthService ..> SupabaseClient : auth
+RecipeService ..> SupabaseClient : tables + storage
+CommunityService ..> SupabaseClient : tables
+KitchenService ..> SupabaseClient : rpc
+KitchenService ..> OpenFoodFactsAPI : barcode
+NotificationService ..> SupabaseClient
+NotificationService ..> ExpoNotifications : push token, timers
+LocationService ..> GooglePlacesAPI
+@enduml

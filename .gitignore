@@ -1,0 +1,21 @@
+# Dependencies and build caches (recreated by `npm install` / Expo)
+node_modules/
+.expo/
+dist/
+web-build/
+*.tsbuildinfo
+
+# Secrets — Supabase URL and key live in .env.local (copy .env.example)
+.env
+.env*.local
+
+# Local tool settings
+.claude/
+
+# OS / editor / Office leftovers
+.DS_Store
+Thumbs.db
+desktop.ini
+~$*
+*.tmp
+npm-debug.*

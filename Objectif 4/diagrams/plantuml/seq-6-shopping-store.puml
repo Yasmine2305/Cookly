@@ -1,0 +1,32 @@
+@startuml
+title SD6 — Shopping list and nearest store
+autonumber
+
+actor "Member" as M
+boundary "PlannerScreen" as UI
+control "KitchenService" as KS
+database "Database" as DB
+control "LocationService" as LS
+participant "Google Places" as GP <<external>>
+
+M -> UI : tap "Build shopping list"
+UI -> KS : generateShoppingList(planId)
+KS -> DB : ingredients of planned recipes × servings
+DB --> KS : required quantities
+KS -> DB : select fridge_items
+DB --> KS : owned quantities
+KS -> KS : subtract fridge, merge units
+KS -> DB : insert shopping_items
+KS --> UI : ShoppingList
+M -> UI : tap "Where to buy"
+UI -> LS : nearbyStores(radius = 3 km)
+alt location permission denied
+LS --> UI : PermissionError
+UI --> M : ask to type a city
+else permission granted
+LS -> GP : nearbySearch(lat, lng, supermarket, openNow)
+GP --> LS : places[]
+LS --> UI : Store[] sorted by distance
+UI --> M : map markers + nearest open store
+end
+@enduml

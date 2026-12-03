@@ -1,0 +1,165 @@
+@startuml
+title Cookly — domain class diagram (overview)
+skinparam classAttributeIconSize 0
+hide circle
+
+class User {
+  -id: UUID
+  -username: String
+  -email: String
+  -avatarUrl: String
+  -bio: String
+  -role: Role
+  -pushToken: String
+  -createdAt: DateTime
+  --
+  +signUp(email, password): User
+  +signIn(email, password): Session
+  +signOut(): void
+  +updateProfile(data): void
+}
+class Recipe {
+  -id: UUID
+  -title: String
+  -description: Text
+  -prepTime: int
+  -cookTime: int
+  -servings: int
+  -difficulty: Difficulty
+  -visibility: Visibility
+  -cuisine: String
+  -coverUrl: String
+  -avgRating: float
+  -createdAt: DateTime
+  --
+  +publish(): void
+  +unpublish(): void
+  +scale(servings: int): Recipe
+  +missingIngredients(fridge): Ingredient[]
+}
+class Rating {
+  -stars: int {1..5}
+  -createdAt: DateTime
+  --
+  +update(stars: int): void
+}
+note bottom of Rating : {unique (user, recipe)}
+class Comment {
+  -id: UUID
+  -content: Text
+  -photoUrl: String [0..1]
+  -createdAt: DateTime
+  --
+  +edit(content: Text): void
+  +delete(): void
+}
+class Favorite {
+  -savedAt: DateTime
+}
+note bottom of Favorite : {unique (user, recipe)}
+class Notification {
+  -id: UUID
+  -type: NotificationType
+  -title: String
+  -body: String
+  -read: boolean
+  -createdAt: DateTime
+  --
+  +markAsRead(): void
+}
+class Category {
+  -id: int
+  -name: String
+  -icon: String
+}
+class Step {
+  -position: int
+  -instruction: Text
+  -timerMin: int [0..1]
+  --
+  +startTimer(): void
+}
+class FamilyStory {
+  -cookName: String
+  -story: Text
+  -region: String
+  -photoUrl: String
+}
+class Ingredient {
+  -id: UUID
+  -name: String
+  -defaultUnit: String
+  -barcode: String [0..1]
+}
+class RecipeIngredient {
+  -quantity: float
+  -unit: String
+  -note: String [0..1]
+}
+class FridgeItem {
+  -quantity: float
+  -unit: String
+  -expiresOn: Date [0..1]
+  -addedAt: DateTime
+  --
+  +isExpiringSoon(): boolean
+}
+class MealPlan {
+  -id: UUID
+  -weekStart: Date
+  --
+  +addRecipe(recipe, day, meal): void
+  +generateShoppingList(): ShoppingList
+}
+class MealPlanEntry {
+  -day: Date
+  -mealType: MealType
+  -servings: int
+}
+class ShoppingList {
+  -id: UUID
+  -createdAt: DateTime
+  -reminderAt: DateTime [0..1]
+  --
+  +toggle(item: ShoppingItem): void
+  +remaining(): ShoppingItem[]
+}
+class ShoppingItem {
+  -name: String
+  -quantity: float
+  -unit: String
+  -checked: boolean
+}
+class Store <<external>> {
+  -placeId: String
+  -name: String
+  -address: String
+  -location: LatLng
+  -openNow: boolean
+  -distanceKm: float
+}
+
+User "1" -- "0..*" Recipe : owns
+Recipe "1" -- "0..*" Rating
+Recipe "1" -- "0..*" Comment
+Recipe "1" -- "0..*" Favorite
+User "1" -- "0..*" Rating
+User "1" -- "0..*" Comment
+User "1" -- "0..*" Favorite
+User "0..*" -- "0..*" User : follows
+User "1" -- "0..*" Notification
+Recipe "0..*" -- "0..1" Category
+Recipe "1" *-- "1..*" Step
+Recipe "1" *-- "0..1" FamilyStory
+Recipe "0..*" -- "1..*" Ingredient
+(Recipe, Ingredient) .. RecipeIngredient
+User "1" -- "0..*" FridgeItem : stocks
+FridgeItem "0..*" -- "1" Ingredient
+User "1" -- "0..*" MealPlan
+MealPlan "1" *-- "0..*" MealPlanEntry
+MealPlanEntry "0..*" -- "1" Recipe : planned recipe
+ShoppingList "1" *-- "0..*" ShoppingItem
+ShoppingItem "0..*" -- "0..1" Ingredient
+ShoppingList "0..*" -- "0..1" MealPlan : generated from
+ShoppingList ..> Store : nearest store
+@enduml

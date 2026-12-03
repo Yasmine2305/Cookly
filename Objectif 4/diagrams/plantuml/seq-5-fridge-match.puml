@@ -1,0 +1,26 @@
+@startuml
+title SD5 — What can I cook with my fridge?
+autonumber
+
+actor "Member" as M
+boundary "FridgeScreen" as UI
+control "KitchenService" as KS
+participant "Open Food Facts" as OF <<external>>
+database "Database" as DB
+
+opt add a product by barcode
+M -> UI : scan barcode
+UI -> KS : addByBarcode(code)
+KS -> OF : GET /api/v2/product/{code}
+OF --> KS : product name, quantity
+KS -> DB : insert fridge_item
+KS --> UI : FridgeItem
+end
+M -> UI : tap "What can I cook?"
+UI -> KS : suggestRecipes()
+KS -> DB : rpc match_recipes(uid)
+DB -> DB : match % = owned / required ingredients
+DB --> KS : recipes sorted by match %
+KS --> UI : RecipeMatch[]
+UI --> M : recipes + missing ingredients
+@enduml

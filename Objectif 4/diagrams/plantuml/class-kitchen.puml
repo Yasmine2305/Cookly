@@ -1,0 +1,68 @@
+@startuml
+title Cookly — class diagram: smart kitchen
+skinparam classAttributeIconSize 0
+hide circle
+
+class User
+class FridgeItem {
+  -quantity: float
+  -unit: String
+  -expiresOn: Date [0..1]
+  -addedAt: DateTime
+  --
+  +isExpiringSoon(): boolean
+}
+class MealPlan {
+  -id: UUID
+  -weekStart: Date
+  --
+  +addRecipe(recipe, day, meal): void
+  +generateShoppingList(): ShoppingList
+}
+class ShoppingList {
+  -id: UUID
+  -createdAt: DateTime
+  -reminderAt: DateTime [0..1]
+  --
+  +toggle(item: ShoppingItem): void
+  +remaining(): ShoppingItem[]
+}
+class Store <<external>> {
+  -placeId: String
+  -name: String
+  -address: String
+  -location: LatLng
+  -openNow: boolean
+  -distanceKm: float
+}
+class MealPlanEntry {
+  -day: Date
+  -mealType: MealType
+  -servings: int
+}
+class ShoppingItem {
+  -name: String
+  -quantity: float
+  -unit: String
+  -checked: boolean
+}
+class Ingredient
+class Recipe
+enum MealType {
+  BREAKFAST
+  LUNCH
+  DINNER
+  SNACK
+}
+
+User "1" -- "0..*" FridgeItem : stocks
+User "1" -- "0..*" MealPlan : plans
+User "1" -- "0..*" ShoppingList : owns
+MealPlan "1" *-- "0..*" MealPlanEntry
+MealPlanEntry "0..*" -- "1" Recipe : planned recipe
+FridgeItem "0..*" -- "1" Ingredient : of
+ShoppingList "1" *-- "0..*" ShoppingItem
+ShoppingItem "0..*" -- "0..1" Ingredient : refers to
+ShoppingList "0..*" -- "0..1" MealPlan : generated from
+ShoppingList ..> Store : nearest
+@enduml

@@ -1,0 +1,76 @@
+@startuml
+title Cookly — class diagram: community & notifications
+skinparam classAttributeIconSize 0
+hide circle
+
+class Follow {
+  -since: DateTime
+}
+class User {
+  -id: UUID
+  -username: String
+  -email: String
+  -avatarUrl: String
+  -bio: String
+  -role: Role
+  -pushToken: String
+  -createdAt: DateTime
+  --
+  +signUp(email, password): User
+  +signIn(email, password): Session
+  +signOut(): void
+  +updateProfile(data): void
+}
+class Rating {
+  -stars: int {1..5}
+  -createdAt: DateTime
+  --
+  +update(stars: int): void
+}
+note bottom of Rating : {unique (user, recipe)}
+class Comment {
+  -id: UUID
+  -content: Text
+  -photoUrl: String [0..1]
+  -createdAt: DateTime
+  --
+  +edit(content: Text): void
+  +delete(): void
+}
+class Favorite {
+  -savedAt: DateTime
+}
+note bottom of Favorite : {unique (user, recipe)}
+class Recipe
+class Notification {
+  -id: UUID
+  -type: NotificationType
+  -title: String
+  -body: String
+  -read: boolean
+  -createdAt: DateTime
+  --
+  +markAsRead(): void
+}
+enum Role {
+  MEMBER
+  ADMIN
+}
+enum NotificationType {
+  NEW_COMMENT
+  NEW_RATING
+  NEW_FOLLOWER
+  STEP_TIMER
+  SHOPPING_REMINDER
+}
+
+User "1" -- "0..*" Rating : gives
+User "1" -- "0..*" Comment : writes
+User "1" -- "0..*" Favorite : saves
+Rating "0..*" -- "1" Recipe
+Comment "0..*" -- "1" Recipe
+Favorite "0..*" -- "1" Recipe
+User "0..*" -- "0..*" User : follows
+(User, User) .. Follow
+User "1" -- "0..*" Notification : receives
+@enduml

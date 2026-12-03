@@ -1,0 +1,29 @@
+@startuml
+title SD2 — Create a recipe
+autonumber
+
+actor "Member" as M
+boundary "CreateRecipeScreen" as UI
+control "RecipeService" as RS
+participant "Supabase Storage" as ST <<external>>
+database "recipes" as DB
+
+M -> UI : fill title, ingredients, steps, category, visibility
+M -> UI : tap "Save"
+UI -> UI : validate required fields
+alt title, ingredients or steps missing
+UI --> M : highlight missing fields
+else valid
+UI -> RS : create(draft)
+opt cover photo selected
+RS -> ST : upload(recipes/{uid}/{uuid}.jpg)
+ST --> RS : publicUrl
+end
+RS -> DB : insert recipe (owner_id = auth.uid())
+DB --> RS : recipeId
+RS -> DB : insert recipe_ingredients[], steps[]
+DB --> RS : ok
+RS --> UI : Recipe
+UI --> M : open recipe detail + "Saved" toast
+end
+@enduml

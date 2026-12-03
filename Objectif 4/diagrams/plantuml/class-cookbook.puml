@@ -1,0 +1,85 @@
+@startuml
+title Cookly — class diagram: account & personal cookbook
+skinparam classAttributeIconSize 0
+hide circle
+
+class User {
+  -id: UUID
+  -username: String
+  -email: String
+  -avatarUrl: String
+  -bio: String
+  -role: Role
+  -pushToken: String
+  -createdAt: DateTime
+  --
+  +signUp(email, password): User
+  +signIn(email, password): Session
+  +signOut(): void
+  +updateProfile(data): void
+}
+class Recipe {
+  -id: UUID
+  -title: String
+  -description: Text
+  -prepTime: int
+  -cookTime: int
+  -servings: int
+  -difficulty: Difficulty
+  -visibility: Visibility
+  -cuisine: String
+  -coverUrl: String
+  -avgRating: float
+  -createdAt: DateTime
+  --
+  +publish(): void
+  +unpublish(): void
+  +scale(servings: int): Recipe
+  +missingIngredients(fridge): Ingredient[]
+}
+class Step {
+  -position: int
+  -instruction: Text
+  -timerMin: int [0..1]
+  --
+  +startTimer(): void
+}
+class FamilyStory {
+  -cookName: String
+  -story: Text
+  -region: String
+  -photoUrl: String
+}
+class Category {
+  -id: int
+  -name: String
+  -icon: String
+}
+class Ingredient {
+  -id: UUID
+  -name: String
+  -defaultUnit: String
+  -barcode: String [0..1]
+}
+class RecipeIngredient {
+  -quantity: float
+  -unit: String
+  -note: String [0..1]
+}
+enum Visibility {
+  PRIVATE
+  PUBLIC
+}
+enum Difficulty {
+  EASY
+  MEDIUM
+  HARD
+}
+
+User "1" -- "0..*" Recipe : owns
+Recipe "1" *-- "1..* {ordered}" Step
+Recipe "1" *-- "0..1" FamilyStory : tells
+Recipe "0..*" -- "0..1" Category : classified in
+Recipe "0..*" -- "1..*" Ingredient
+(Recipe, Ingredient) .. RecipeIngredient
+@enduml
