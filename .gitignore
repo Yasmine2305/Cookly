@@ -1,0 +1,32 @@
+# Dependencies and build caches (recreated by `npm install` / Expo)
+node_modules/
+.expo/
+dist/
+web-build/
+*.tsbuildinfo
+
+# Secrets — Supabase URL and key live in .env.local (copy .env.example)
+.env
+.env*.local
+
+# OS / editor / Office leftovers
+.DS_Store
+Thumbs.db
+desktop.ini
+~$*
+*.tmp
+npm-debug.*
+
+# Final delivery: too big for GitHub, handed in separately
+*.mp4
+*.apk
+*.aab
+*.zip
+
+# This repository holds only the code; course documents stay local
+/Objectif 1/
+/Objectif 2/
+/Objectif 3/
+/Final Version/*
+!/Final Version/code/
+/Livrable final/
